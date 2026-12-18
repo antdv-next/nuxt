@@ -1,4 +1,4 @@
-import { defineNuxtModule, addPlugin, createResolver, addVitePlugin, addComponent, addServerPlugin } from '@nuxt/kit'
+import { defineNuxtModule, addPlugin, createResolver, addVitePlugin, addComponent, addRendererPlugin } from '@nuxt/kit'
 import dayjs from 'vite-plugin-dayjs'
 import type { ComponentName } from './runtime/components'
 import type { IconName } from './runtime/icons'
@@ -45,6 +45,13 @@ const iconLibName = `@antdv-next/icons`
 const iconsSvgLibName = '@ant-design/icons-svg'
 const pickerLibName = '@v-c/picker'
 const dayjsLibName = 'dayjs'
+/**
+ * Not valid Node ESM: no `"type": "module"`, and the `module` entry (`es/`) uses
+ * extensionless relative imports. Nuxt 5's dev server loads server-side
+ * externals natively, which fails with `ERR_MODULE_NOT_FOUND`, so they are
+ * inlined instead. Used by both the components and `@antdv-next/icons`.
+ */
+const colorLibNames = ['@ant-design/colors', '@ant-design/fast-color']
 
 /**
  * Nuxt 4.3+ mirrors `build.transpile` string entries to the **client** dev
@@ -57,7 +64,7 @@ const dayjsLibName = 'dayjs'
  *
  * @see https://github.com/nuxt/nuxt/blob/main/packages/vite/src/shared/client.ts
  */
-type TranspileCtx = { isClient?: boolean; isServer?: boolean; isDev: boolean }
+type TranspileCtx = { isClient?: boolean, isServer?: boolean, isDev: boolean }
 
 function transpileExceptViteClientDev(dep: string) {
   return (env: TranspileCtx) => (env.isClient === true && env.isDev ? false : dep)
@@ -67,6 +74,9 @@ export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: '@antdv-next/nuxt',
     configKey: 'antd',
+    compatibility: {
+      nuxt: '>=4.0.0 || ^5.0.0-0',
+    },
   },
   // Default configuration options of the Nuxt module
   defaults: {
@@ -85,6 +95,8 @@ export default defineNuxtModule<ModuleOptions>({
       transpileList.push(fn)
     }
 
+    colorLibNames.forEach(dep => pushTranspileFn(transpileExceptViteClientDev(dep)))
+
     // Large UI stack: use conditional transpile so Nuxt 4.3+ does not put
     // these into client dev `optimizeDeps.exclude`.
     if (_options.component !== false) {
@@ -93,8 +105,8 @@ export default defineNuxtModule<ModuleOptions>({
       pushTranspileFn(transpileExceptViteClientDev(dayjsLibName))
     }
 
-    // Only when icon components are enabled — `@ant-design/icons-svg` has
-    // If you import icons in script with `icon: false`,
+    // Only when icon components are enabled: `@ant-design/icons-svg` is large, and
+    // with `icon: false` icons imported in script are left to the bundler's defaults.
     if (_options.icon === true) {
       pushTranspileFn(transpileExceptViteClientDev(iconLibName))
       pushTranspileFn(transpileExceptViteClientDev(iconsSvgLibName))
@@ -154,7 +166,9 @@ export default defineNuxtModule<ModuleOptions>({
 
       // Do not add the extension since the `.ts` will be transpiled to `.mjs` after `npm run prepack`
       addPlugin(resolver.resolve('./runtime/plugin'))
-      addServerPlugin(resolver.resolve('./runtime/server'))
+      // Portable renderer plugin: Nuxt 5+ runs it as a renderer plugin (any server
+      // builder, no Nitro v2 compat layer); older hosts register it as a Nitro plugin.
+      addRendererPlugin(resolver.resolve('./runtime/server'))
 
       // Check if the builder is Vite
       if (_nuxt.options.builder === '@nuxt/vite-builder') {

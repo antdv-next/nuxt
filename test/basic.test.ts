@@ -56,7 +56,7 @@ describe('runtime plugin', () => {
   })
 })
 
-describe('nitro render hook', () => {
+describe('server render hook', () => {
   beforeEach(() => {
     vi.resetModules()
     vi.clearAllMocks()
@@ -65,9 +65,6 @@ describe('nitro render hook', () => {
   it('extracts styles from each request cache', async () => {
     const extractStyle = vi.fn((cache: { css: string }) => `<style>${cache.css}</style>`)
 
-    vi.doMock('nitropack/runtime', () => ({
-      defineNitroPlugin: (fn: unknown) => fn,
-    }))
     vi.doMock('@antdv-next/cssinjs', () => ({
       extractStyle,
     }))
@@ -112,9 +109,6 @@ describe('nitro render hook', () => {
   it('skips render injection when request cache is missing', async () => {
     const extractStyle = vi.fn()
 
-    vi.doMock('nitropack/runtime', () => ({
-      defineNitroPlugin: (fn: unknown) => fn,
-    }))
     vi.doMock('@antdv-next/cssinjs', () => ({
       extractStyle,
     }))
