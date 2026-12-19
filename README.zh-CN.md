@@ -26,7 +26,7 @@
 
 ## 版本要求
 
-- Nuxt >= 4.0.0
+- Nuxt 4（>= 4.0.0）/ Nuxt 5
 - Vue >= 3.5.0
 - antdv-next >= 1.0.4
 - @antdv-next/icons >= 1.0.1

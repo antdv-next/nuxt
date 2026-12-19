@@ -1,17 +1,26 @@
 packages:
   - playground
+# pnpm 10
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - esbuild
   - unrs-resolver
+# pnpm 11+ (replaces onlyBuiltDependencies)
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  unrs-resolver: true
+# Same 24h policy pnpm 11+ enforces by default, so older local versions
+# don't write a lockfile that CI rejects.
+minimumReleaseAge: 1440
 catalog:
   "@antdv-next/cssinjs": ^1.0.6
   "@antdv-next/icons": ^1.0.5
   "@nuxt/devtools": ^3.2.4
   "@nuxt/eslint-config": ^1.15.2
-  "@nuxt/kit": ^4.4.2
+  "@nuxt/kit": ^4.7.1
   "@nuxt/module-builder": ^1.0.2
-  "@nuxt/schema": ^4.4.2
+  "@nuxt/schema": ^4.7.1
   "@nuxt/test-utils": ^4.0.0
   "@types/jsdom": ^27.0.0
   antdv-next: 1.3.0-beta.1
@@ -19,10 +28,9 @@ catalog:
   changelogen: ^0.6.2
   eslint: ^9.39.4
   jsdom: ^28.1.0
-  nitropack: ^2.13.2
-  nuxt: ^4.4.2
+  nuxt: ^4.7.1
   typescript: ~5.9.3
   vite-plugin-dayjs: ^1.0.1
   vitest: ^4.1.1
-  vue: ^3.5.31
+  vue: ^3.5.47
   vue-tsc: ^3.2.6
