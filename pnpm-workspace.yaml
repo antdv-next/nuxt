@@ -1,9 +1,18 @@
 packages:
   - playground
+# pnpm 10
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - esbuild
   - unrs-resolver
+# pnpm 11+ (replaces onlyBuiltDependencies)
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  unrs-resolver: true
+# Same 24h policy pnpm 11+ enforces by default, so older local versions
+# don't write a lockfile that CI rejects.
+minimumReleaseAge: 1440
 catalog:
   "@antdv-next/cssinjs": ^1.0.6
   "@antdv-next/icons": ^1.0.5
